@@ -1,407 +1,589 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="sv">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Staffans Hub</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
   :root {
-    --bg:#0a0e14; --panel:#11161f; --panel2:#1a2130; --border:#222a3a;
-    --text:#e6edf3; --mute:#8b949e; --accent:#58a6ff; --warn:#f0883e;
-    --good:#3fb950; --bad:#f85149; --swim:#58a6ff; --bike:#bc8cff; --run:#3fb950;
-    --strength:#f0883e; --gold:#ffd700; --train:#bc8cff; --net:#ffa657;
+    --bg: #0a0e14;
+    --card: #131820;
+    --card-border: #1e2630;
+    --text: #e0e0e0;
+    --text-muted: #8899aa;
+    --accent: #4fc3f7;
+    --accent2: #81c784;
+    --accent3: #ffb74d;
+    --accent4: #e57373;
+    --swim: #4fc3f7;
+    --bike: #81c784;
+    --run: #ffb74d;
+    --strength: #ce93d8;
   }
-  * { box-sizing:border-box; }
-  html,body { margin:0; padding:0; background:var(--bg); color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
-    font-size:14px; line-height:1.45; }
-  .wrap { max-width:1500px; margin:0 auto; padding:20px; }
-
-  /* Header */
-  header { display:flex; align-items:center; justify-content:space-between;
-    margin-bottom:20px; flex-wrap:wrap; gap:12px; }
-  h1 { font-size:22px; margin:0; font-weight:700; }
-  h1 .mute { color:var(--mute); font-weight:400; font-size:13px; margin-left:10px;}
-  .countdown { color:var(--warn); font-size:13px; font-weight:600; }
-
-  /* Tabs */
-  .tabs { display:flex; gap:0; margin-bottom:20px; border-bottom:2px solid var(--border); }
-  .tab { padding:10px 24px; cursor:pointer; color:var(--mute); font-weight:600;
-    font-size:13px; text-transform:uppercase; letter-spacing:.8px; border-bottom:2px solid transparent;
-    margin-bottom:-2px; transition:all .2s; }
-  .tab:hover { color:var(--text); }
-  .tab.active { color:var(--accent); border-bottom-color:var(--accent); }
-  .tab-content { display:none; }
-  .tab-content.active { display:block; }
-
-  /* Panels */
-  .grid { display:grid; gap:16px; }
-  .g-3 { grid-template-columns: 2fr 1fr 1fr; }
-  .g-2 { grid-template-columns: 1fr 1fr; }
-  .g-top { grid-template-columns: 2fr 1fr 1fr; }
-  .g-mid { grid-template-columns: 3fr 2fr; }
-  .g-bot { grid-template-columns: 1fr 1fr 1fr; }
-  @media (max-width:1100px){ .g-3,.g-top,.g-mid,.g-bot{ grid-template-columns: 1fr 1fr; } }
-  @media (max-width:720px){ .g-3,.g-2,.g-top,.g-mid,.g-bot{ grid-template-columns: 1fr; } }
-  .panel { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; }
-  .panel h2 { font-size:11px; text-transform:uppercase; letter-spacing:1px;
-    color:var(--mute); margin:0 0 14px 0; font-weight:700; }
-
-  /* Schedule rows */
-  .row { display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--panel2); align-items:flex-start;}
-  .row:last-child { border-bottom:none; }
-  .time { color:var(--mute); min-width:90px; font-variant-numeric:tabular-nums; font-size:13px;}
-  .what { flex:1; }
-  .tag { display:inline-block; padding:2px 7px; border-radius:4px; font-size:10px;
-    font-weight:600; text-transform:uppercase; letter-spacing:.4px; margin-right:5px; }
-  .t-work { background:#1f6feb33; color:#79c0ff; }
-  .t-train { background:#bc8cff33; color:var(--train); }
-  .t-net { background:#ffa65733; color:var(--net); }
-  .t-admin { background:#8b949e33; color:var(--mute); }
-
-  /* Training boxes */
-  .train-box { background:#bc8cff11; border:1px solid #bc8cff44; border-radius:6px; padding:10px 12px; margin-bottom:10px; }
-  .train-box .lbl { color:var(--train); font-size:11px; text-transform:uppercase; letter-spacing:.6px; font-weight:600; }
-  .train-box .pass { font-size:14px; margin-top:2px; }
-  .train-box .detail { color:var(--mute); font-size:12px; margin-top:2px; }
-
-  /* Hero metrics */
-  .hero { background:linear-gradient(135deg,#1a2130 0%,#0d1320 100%);
-    border:1px solid var(--border); border-radius:10px; padding:24px;
-    display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:24px; margin-bottom:16px; }
-  .hero .metric { text-align:center; }
-  .hero .metric .num { font-size:42px; font-weight:700; letter-spacing:-1px; line-height:1; }
-  .hero .metric .lbl { color:var(--mute); font-size:11px; text-transform:uppercase; letter-spacing:1px; margin-top:6px; }
-  .hero .metric.goal .num { color:var(--gold); }
-  .hero .metric.days .num { color:var(--accent); }
-  @media (max-width:780px){ .hero{ grid-template-columns:1fr 1fr; } }
-
-  /* Stats */
-  .stats { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
-  .stat { background:var(--panel2); border-radius:6px; padding:12px; }
-  .stat .v { font-size:20px; font-weight:700; line-height:1; }
-  .stat .l { color:var(--mute); font-size:11px; text-transform:uppercase; letter-spacing:.5px; margin-top:6px; }
-
-  /* Progress bars */
-  .prog { margin-bottom:14px; }
-  .prog-label { display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; }
-  .prog-label .name { color:var(--text); font-weight:600; }
-  .prog-label .vals { color:var(--mute); font-variant-numeric:tabular-nums; }
-  .prog-bar { height:10px; background:var(--panel2); border-radius:5px; overflow:hidden; }
-  .prog-fill { height:100%; border-radius:5px; }
-  .prog-fill.swim { background:var(--swim); }
-  .prog-fill.bike { background:var(--bike); }
-  .prog-fill.run { background:var(--run); }
-  .prog-fill.warn { background:var(--warn); }
-
-  /* Split table */
-  .split-table { width:100%; border-collapse:collapse; font-size:13px; }
-  .split-table th { text-align:left; color:var(--mute); font-weight:600;
-    padding:8px 4px; border-bottom:1px solid var(--border); font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
-  .split-table td { padding:8px 4px; border-bottom:1px solid var(--panel2); }
-  .split-table .disc { font-weight:600; }
-  .split-table .swim { color:var(--swim); }
-  .split-table .bike { color:var(--bike); }
-  .split-table .run { color:var(--run); }
-  .split-table .total td { border-top:2px solid var(--border); padding-top:12px;
-    font-size:15px; font-weight:700; color:var(--gold); }
-
-  /* Chart */
-  .chart-wrap { position:relative; height:260px; }
-  .chart-wrap.tall { height:300px; }
-
-  /* Week table */
-  .week-table { width:100%; border-collapse:collapse; font-size:12px; }
-  .week-table td { padding:6px 4px; border-bottom:1px solid var(--panel2); vertical-align:top; }
-  .week-table .day { color:var(--mute); width:55px; }
-
-  /* Zones */
-  .zones { font-size:12px; }
-  .zones table { width:100%; border-collapse:collapse; }
-  .zones td { padding:4px 6px; border-bottom:1px solid var(--panel2); }
-  .zones td:first-child { color:var(--mute); width:40px; }
-  .zones .h3 { color:var(--mute); font-size:10px; text-transform:uppercase; letter-spacing:.6px; margin:10px 0 4px 0; }
-
-  /* Note */
-  .note { background:#f088391a; border-left:3px solid var(--warn); padding:10px 12px; border-radius:4px; font-size:12px; margin-top:10px;}
-
-  /* Focus list */
-  ul { margin:6px 0 0 0; padding-left:18px; }
-  li { margin:4px 0; }
-  .warning { color:var(--warn); }
-  .good { color:var(--good); }
-
-  .foot { text-align:center; color:var(--mute); font-size:11px; margin-top:20px; }
-  .weeksum { font-size:11px; color:var(--mute); }
-  .weeksum strong { color:var(--text); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .header {
+    background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+    border-bottom: 1px solid var(--card-border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header h1 { font-size: 1.3rem; font-weight: 600; }
+  .header .meta { color: var(--text-muted); font-size: 0.85rem; }
+  .tabs {
+    display: flex;
+    gap: 0;
+    background: var(--card);
+    border-bottom: 1px solid var(--card-border);
+  }
+  .tab {
+    flex: 1;
+    padding: 12px 24px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: rgba(79,195,247,0.05);
+  }
+  .tab:hover:not(.active) {
+    color: var(--text);
+    background: rgba(255,255,255,0.02);
+  }
+  .tab-content { display: none; padding: 20px; max-width: 1100px; margin: 0 auto; }
+  .tab-content.active { display: block; }
+  .grid { display: grid; gap: 16px; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  @media (max-width: 768px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .card h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+  .hero-number {
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .hero-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+  .schedule-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .schedule-item:last-child { border-bottom: none; }
+  .schedule-time {
+    font-size: 0.85rem;
+    color: var(--accent);
+    min-width: 52px;
+    font-weight: 600;
+  }
+  .schedule-title { font-size: 0.95rem; }
+  .schedule-detail { font-size: 0.8rem; color: var(--text-muted); }
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .tag-swim { background: rgba(79,195,247,0.15); color: var(--swim); }
+  .tag-bike { background: rgba(129,199,132,0.15); color: var(--bike); }}
+  .tag-run { background: rgba(255,183,77,0.15); color: var(--run); }
+  .tag-strength { background: rgba(206,147,216,0.15); color: var(--strength); }
+  .tag-work { background: rgba(255,255,255,0.08); color: var(--text-muted); }
+  .tag-key { background: rgba(255,87,34,0.2); color: #ff7043; }
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+  .zone-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .zone-table th { text-align: left; color: var(--text-muted); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--card-border); }
+  .zone-table td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .client-list { list-style: none; }
+  .client-list li {
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    font-size: 0.9rem;
+  }
+  .client-list li:last-child { border-bottom: none; }
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .week-day {
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 0.8rem;
+  }
+  .week-day.today {
+    border: 1px solid var(--accent);
+    background: rgba(79,195,247,0.08);
+  }
+  .week-day .day-name { color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; margin-bottom: 4px; }
+  .week-day .day-sessions { font-size: 0.72rem; color: var(--text); line-height: 1.6; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+  .build-date { font-size: 0.7rem; color: var(--text-muted); text-align: center; padding: 16px; opacity: 0.6; }
+  .chart-container { position: relative; height: 260px; }
+  .chart-container-sm { position: relative; height: 200px; }
+  .focus-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 0.9rem;
+  }
+  .focus-icon { font-size: 1.1rem; }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-<header>
+<div class="header">
   <div>
-    <h1>Staffans Hub <span class="mute">Fredag 10 april 2026 · v15</span></h1>
+    <h1>Staffans Hub</h1>
+    <div class="meta">Lördag 11 april 2026 · v15 · 126 dagar till Ironman</div>
   </div>
-  <div class="countdown">Ironman: 127 dagar · Nordbygg: 10 dagar</div>
-</header>
+  <div style="text-align:right">
+    <div style="font-size:0.8rem;color:var(--text-muted)">Ironman Kalmar</div>
+    <div style="font-size:1.1rem;font-weight:600;color:var(--accent)">15 aug 2026</div>
+  </div>
+</div>
 
 <div class="tabs">
-  <div class="tab active" onclick="switchTab('dag')">Min dag</div>
-  <div class="tab" onclick="switchTab('traning')">Träning</div>
+  <div class="tab active" onclick="switchTab('day')">Min dag</div>
+  <div class="tab" onclick="switchTab('training')">Träning</div>
 </div>
 
-<!-- ==================== MIN DAG ==================== -->
-<div id="tab-dag" class="tab-content active">
-
-<div class="grid g-3">
-
-  <!-- Dagens schema -->
-  <div class="panel">
-    <h2>Dagens schema</h2>
-    <div class="row">
-      <div class="time">08:30–09:30</div>
-      <div class="what"><span class="tag t-work">Jobb</span>Avstämning Nordbygg (Teams)
-        <div style="color:var(--mute);font-size:12px;margin-top:2px;">Camfil · Manus, templates, körschema, klädsel, boende</div>
+<!-- ===================== MIN DAG ===================== -->
+<div class="tab-content active" id="tab-day">
+  <div class="grid grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <h3>Dagens schema — Lördag 11/4</h3>
+      <div class="schedule-item">
+        <div class="schedule-time">AM</div>
+        <div>
+          <div class="schedule-title"><span class="tag tag-key">Nyckelpass</span> Lång cykel</div>
+          <div class="schedule-detail">Z2 + sub-threshold · 2:30–4:30 h progressivt · Ät/drick som race: 60g kolhydrater/h</div>
+        </div>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-time" style="color:var(--text-muted)">—</div>
+        <div>
+          <div class="schedule-title" style="color:var(--text-muted)">Ingen kalenderbokning</div>
+          <div class="schedule-detail">Öppen dag — fokusera på nyckelpasset</div>
+        </div>
       </div>
     </div>
-    <div class="row">
-      <div class="time">10:00–11:00</div>
-      <div class="what"><span class="tag t-net">Nätverk</span>ActiPro
-        <div style="color:var(--mute);font-size:12px;margin-top:2px;">Alvgatan, Linköping</div>
+    <div class="card">
+      <h3>Imorgon — Söndag 12/4</h3>
+      <div class="schedule-item">
+        <div class="schedule-time">AM</div>
+        <div>
+          <div class="schedule-title"><span class="tag tag-key">Nyckelpass</span> Lång löpning</div>
+          <div class="schedule-detail">Z2 HR 137–152 · 5:10–5:30 min/km · 1:30–2:30 h</div>
+        </div>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-time" style="color:var(--text-muted)">05:00</div>
+        <div>
+          <div class="schedule-title">Köra mamma och pappa</div>
+          <div class="schedule-detail">05:00–06:00</div>
+        </div>
       </div>
     </div>
-    <div class="row">
-      <div class="time">15:00–16:00</div>
-      <div class="what"><span class="tag t-admin">Admin</span>Admin + veckoplan (fredagsritual)
-        <div style="color:var(--mute);font-size:12px;margin-top:2px;">Fakturera, Visma, rensa inbox, planera nästa vecka</div>
+  </div>
+
+  <div class="grid grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <h3>Fokus denna vecka (v15)</h3>
+      <div class="focus-item"><span class="dot" style="background:var(--bike)"></span> Lång cykel — lördag nyckelpass (Z2 + sub-threshold)</div>
+      <div class="focus-item"><span class="dot" style="background:var(--run)"></span> Lång löpning — söndag nyckelpass (Z2 aerob)</div>
+      <div class="focus-item"><span class="dot" style="background:var(--accent)"></span> Progressionsperiod — öka mot 7:30–8:00 h/v nästa vecka</div>
+      <div class="focus-item"><span class="dot" style="background:var(--accent4)"></span> v17: Nordbygg (20–24/4) → kraftig reducering planerad</div>
+    </div>
+    <div class="card">
+      <h3>Aktiva klienter</h3>
+      <ul class="client-list">
+        <li><span class="dot" style="background:var(--accent2)"></span> Camfil</li>
+        <li><span class="dot" style="background:var(--accent2)"></span> ADON</li>
+        <li><span class="dot" style="background:var(--accent2)"></span> SNSA</li>
+        <li><span class="dot" style="background:var(--accent2)"></span> Link 22</li>
+        <li><span class="dot" style="background:var(--accent2)"></span> Vreta Kluster</li>
+        <li><span class="dot" style="background:var(--accent2)"></span> Medtechbyrån</li>
+        <li><span class="dot" style="background:var(--accent2)"></span> Jullan</li>
+        <li><span class="dot" style="background:var(--accent2)"></span> StyrelseAkademien</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h3>Nästa vecka v16 (13–19 april) — Referensplanens vecka 27</h3>
+    <div class="week-grid">
+      <div class="week-day">
+        <div class="day-name">Mån 13</div>
+        <div class="day-sessions">
+          <span class="tag tag-bike">Cykel</span><br>
+          Återhämtning<br>45 min Z1–Z2
+        </div>
+      </div>
+      <div class="week-day">
+        <div class="day-name">Tis 14</div>
+        <div class="day-sessions">
+          <span class="tag tag-run">Löp</span><br>
+          Aerob<br>50 min Z2
+        </div>
+      </div>
+      <div class="week-day">
+        <div class="day-name">Ons 15</div>
+        <div class="day-sessions">
+          <span class="tag tag-bike">Cykel</span>
+          <span class="tag tag-swim">Sim</span>
+          <span class="tag tag-strength">Cirkel</span><br>
+          Intervall + sim + uteträning<br>55+40+60 min
+        </div>
+      </div>
+      <div class="week-day">
+        <div class="day-name">Tors 16</div>
+        <div class="day-sessions">
+          <span class="tag tag-work">OSUP</span>
+          <span class="tag tag-run">Löp</span><br>
+          Kval kväll<br>55 min Z4–Z5
+        </div>
+      </div>
+      <div class="week-day">
+        <div class="day-name">Fre 17</div>
+        <div class="day-sessions">
+          <span class="tag tag-swim">Sim</span>
+          <span class="tag tag-strength">Grupp</span><br>
+          Sim + gruppträning<br>40+60 min
+        </div>
+      </div>
+      <div class="week-day">
+        <div class="day-name">Lör 18</div>
+        <div class="day-sessions">
+          <span class="tag tag-key">Nyckel</span>
+          <span class="tag tag-bike">Cykel</span><br>
+          Lång cykel<br>2:30 h / ~70 km
+        </div>
+      </div>
+      <div class="week-day">
+        <div class="day-name">Sön 19</div>
+        <div class="day-sessions">
+          <span class="tag tag-key">Nyckel</span>
+          <span class="tag tag-run">Löp</span><br>
+          Lång löpning<br>1:45 h / 17–18 km
+        </div>
       </div>
     </div>
-    <div class="row">
-      <div class="time">17:00–18:00</div>
-      <div class="what"><span class="tag t-train">Träning</span><strong>Gruppträning</strong>
-        <div style="color:var(--mute);font-size:12px;margin-top:2px;">Cirkelpass i grupp</div>
+    <div style="margin-top:12px;font-size:0.85rem;color:var(--text-muted)">
+      <strong>Prio v16:</strong> Återstarta simningen (2 pass) · Öka långcykeln till 70 km · Långlöpning 1:45 h stabilt · Total ~7:45 h
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TRÄNING ===================== -->
+<div class="tab-content" id="tab-training">
+
+  <!-- Hero metrics -->
+  <div class="grid grid-4" style="margin-bottom:16px">
+    <div class="card" style="text-align:center">
+      <h3>Dagar kvar</h3>
+      <div class="hero-number" style="color:var(--accent)">126</div>
+      <div class="hero-sub">till Ironman 15/8</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <h3>Veckor kvar</h3>
+      <div class="hero-number" style="color:var(--accent2)">18</div>
+      <div class="hero-sub">inkl. 2v taper</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <h3>Mål</h3>
+      <div class="hero-number" style="color:var(--accent3)">Sub 11h</div>
+      <div class="hero-sub">3.8 + 180 + 42.2 km</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <h3>Veckosnitt</h3>
+      <div class="hero-number" style="color:var(--accent4)">5.9h</div>
+      <div class="hero-sub">senaste 6 veckorna</div>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-bottom:16px">
+    <!-- Veckovolym chart -->
+    <div class="card">
+      <h3>Veckovolym (senaste + plan)</h3>
+      <div class="chart-container">
+        <canvas id="volumeChart"></canvas>
+      </div>
+    </div>
+    <!-- Sub-11h pace breakdown -->
+    <div class="card">
+      <h3>Sub-11h pace breakdown</h3>
+      <table class="zone-table">
+        <tr><th>Disciplin</th><th>Distans</th><th>Mål-tid</th><th>Pace</th></tr>
+        <tr><td><span class="dot" style="background:var(--swim)"></span> Sim</td><td>3.8 km</td><td>1:10:00</td><td>1:50/100m</td></tr>
+        <tr><td style="color:var(--text-muted)">T1</td><td></td><td>0:05:00</td><td></td></tr>
+        <tr><td><span class="dot" style="background:var(--bike)"></span> Cykel</td><td>180 km</td><td>5:30:00</td><td>32.7 km/h</td></tr>
+        <tr><td style="color:var(--text-muted)">T2</td><td></td><td>0:05:00</td><td></td></tr>
+        <tr><td><span class="dot" style="background:var(--run)"></span> Löpning</td><td>42.2 km</td><td>4:10:00</td><td>5:55/km</td></tr>
+        <tr style="font-weight:600;border-top:2px solid var(--card-border)"><td>Totalt</td><td></td><td style="color:var(--accent)">10:55:00</td><td></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-bottom:16px">
+    <!-- Aktuella stats -->
+    <div class="card">
+      <h3>Aktuella stats</h3>
+      <table class="zone-table">
+        <tr><td>FTP (cykel)</td><td style="font-weight:600">219 W</td></tr>
+        <tr><td>LTHR (löpning)</td><td style="font-weight:600">172 bpm</td></tr>
+        <tr><td>LTHR (cykel)</td><td style="font-weight:600">160 bpm</td></tr>
+        <tr><td>Max HR</td><td style="font-weight:600">193 bpm</td></tr>
+        <tr><td>Endurance pace (löp)</td><td style="font-weight:600">4:44–5:18 /km</td></tr>
+        <tr><td>Snitt volym (6v)</td><td style="font-weight:600">5.9 h/v</td></tr>
+        <tr><td>Mål v16</td><td style="font-weight:600;color:var(--accent2)">7:30–8:00 h</td></tr>
+        <tr><td>Mål juni</td><td style="font-weight:600;color:var(--accent3)">10–11 h/v</td></tr>
+      </table>
+    </div>
+    <!-- Långpass progression -->
+    <div class="card">
+      <h3>Långpass-progression</h3>
+      <div class="chart-container-sm">
+        <canvas id="longChart"></canvas>
       </div>
     </div>
   </div>
 
-  <!-- Träning idag/imorgon -->
-  <div class="panel">
-    <h2>Träning · Vecka 15</h2>
-
-    <div class="train-box">
-      <div class="lbl">Idag fre</div>
-      <div class="pass">Gruppträning 17:00</div>
-      <div class="detail">Cirkelpass styrka</div>
+  <!-- Avstånd till målet progress bars -->
+  <div class="card" style="margin-bottom:16px">
+    <h3>Avstånd till målet</h3>
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem">
+        <span><span class="dot" style="background:var(--bike)"></span> Längsta cykel: ~52 km</span>
+        <span style="color:var(--text-muted)">Mål: 160 km</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:33%;background:var(--bike)"></div></div>
     </div>
-
-    <div class="train-box">
-      <div class="lbl">Imorgon lör — nyckelpass</div>
-      <div class="pass">Lång cykel 2:30 h</div>
-      <div class="detail">~70 km Z2, 130–163 W. Öka från 52 km förra veckan.</div>
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem">
+        <span><span class="dot" style="background:var(--run)"></span> Längsta löp: ~15 km</span>
+        <span style="color:var(--text-muted)">Mål: 35 km</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:43%;background:var(--run)"></div></div>
     </div>
-
-    <div class="train-box">
-      <div class="lbl">Sön — nyckelpass</div>
-      <div class="pass">Lång löpning 1:45 h</div>
-      <div class="detail">17–18 km Z2, HR 137–152</div>
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem">
+        <span><span class="dot" style="background:var(--swim)"></span> Längsta sim: återstart</span>
+        <span style="color:var(--text-muted)">Mål: 3 000 m</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:5%;background:var(--swim)"></div></div>
     </div>
-
-    <div class="weeksum" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
-      Denna vecka (v15) hittills: <strong>~1.5 h</strong> (styrka + intervaller)<br>
-      Snitt 6v: <strong>5.9 h</strong> · Mål v16: <strong>7.5 h</strong>
-    </div>
-  </div>
-
-  <!-- Fokus -->
-  <div class="panel">
-    <h2>Denna vecka — viktigast</h2>
-    <ul>
-      <li><span class="warning">Nordbygg 20–24/4</span> — reducera träning v17</li>
-      <li>Fredagsritual: fakturera + Visma</li>
-      <li>Långcykel 70 km lördag</li>
-      <li>Långlöpning 17 km söndag</li>
-    </ul>
-
-    <h2 style="margin-top:18px;">Aktiva klienter</h2>
-    <ul style="font-size:13px;">
-      <li>Camfil</li>
-      <li>ADON</li>
-      <li>Link 22</li>
-      <li>Vreta Kluster</li>
-      <li>Medtechbyrån</li>
-      <li>Jullan</li>
-    </ul>
-  </div>
-
-</div>
-</div>
-
-<!-- ==================== TRÄNING ==================== -->
-<div id="tab-traning" class="tab-content">
-
-<div class="hero">
-  <div class="metric days"><div class="num">127</div><div class="lbl">Dagar kvar</div></div>
-  <div class="metric"><div class="num">18</div><div class="lbl">Veckor kvar</div></div>
-  <div class="metric goal"><div class="num">11:00</div><div class="lbl">Mål · total tid</div></div>
-  <div class="metric"><div class="num">5.9 h</div><div class="lbl">Veckosnitt (6v)</div></div>
-</div>
-
-<div class="grid g-top" style="margin-bottom:16px;">
-
-  <div class="panel">
-    <h2>Veckovolym · senaste 13 veckorna</h2>
-    <div class="chart-wrap"><canvas id="volumeChart"></canvas></div>
-    <div class="note">Referensplanen vill se ~10 h/v nu. Snitt senaste 6 v: <strong>5.9 h</strong>.</div>
-  </div>
-
-  <div class="panel">
-    <h2>Sub 11h · pace breakdown</h2>
-    <table class="split-table">
-      <tr><th>Disciplin</th><th>Tid</th><th>Pace</th></tr>
-      <tr><td class="disc swim">Sim 3.8 km</td><td>1:15:00</td><td>1:58/100m</td></tr>
-      <tr><td class="disc">T1</td><td>0:05:00</td><td>—</td></tr>
-      <tr><td class="disc bike">Cykel 180 km</td><td>5:20:00</td><td>33.8 km/h</td></tr>
-      <tr><td class="disc">T2</td><td>0:05:00</td><td>—</td></tr>
-      <tr><td class="disc run">Löp 42.2 km</td><td>4:05:00</td><td>5:48/km</td></tr>
-      <tr class="total"><td>Total</td><td>10:50:00</td><td>marginal 10 min</td></tr>
-    </table>
-  </div>
-
-  <div class="panel">
-    <h2>Aktuella stats</h2>
-    <div class="stats">
-      <div class="stat"><div class="v">219 W</div><div class="l">FTP cykel</div></div>
-      <div class="stat"><div class="v">172</div><div class="l">LTHR löp</div></div>
-      <div class="stat"><div class="v">193</div><div class="l">Max HR</div></div>
-      <div class="stat"><div class="v">5:26</div><div class="l">Bästa pace 8+km</div></div>
-      <div class="stat"><div class="v">16.9</div><div class="l">Längsta löp (km)</div></div>
-      <div class="stat"><div class="v">52.7</div><div class="l">Längsta cykel (km)</div></div>
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem">
+        <span>Veckovolym: 5.9 h snitt</span>
+        <span style="color:var(--text-muted)">Mål peak: 11 h</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:54%;background:var(--accent)"></div></div>
     </div>
   </div>
 
-</div>
-
-<div class="grid g-mid" style="margin-bottom:16px;">
-
-  <div class="panel">
-    <h2>Långpass-progression mot race-distans</h2>
-    <div class="chart-wrap tall"><canvas id="longPassChart"></canvas></div>
+  <div class="grid grid-2" style="margin-bottom:16px">
+    <!-- Veckans schema -->
+    <div class="card">
+      <h3>Veckans schema (v15 grundstruktur)</h3>
+      <div class="schedule-item">
+        <div class="schedule-time">Mån</div>
+        <div><span class="tag tag-bike">Cykel</span> Återhämtning 45–60 min Z1–Z2</div>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-time">Tis</div>
+        <div><span class="tag tag-run">Löp</span> Aerob 50–70 min Z2</div>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-time">Ons</div>
+        <div><span class="tag tag-bike">Cykel</span> <span class="tag tag-swim">Sim</span> <span class="tag tag-strength">Cirkel</span> Intervall + sim + uteträning 19:00</div>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-time">Tors</div>
+        <div><span class="tag tag-work">OSUP</span> <span class="tag tag-run">Löp</span> Kval kväll 55–75 min</div>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-time">Fre</div>
+        <div><span class="tag tag-swim">Sim</span> <span class="tag tag-strength">Grupp</span> Sim + gruppträning 17:00</div>
+      </div>
+      <div class="schedule-item" style="background:rgba(79,195,247,0.05);border-radius:8px;padding:10px;margin:-2px -6px">
+        <div class="schedule-time">Lör</div>
+        <div><span class="tag tag-key">Nyckel</span> <span class="tag tag-bike">Cykel</span> <strong>LÅNG CYKEL</strong> 2:30–4:30 h Z2</div>
+      </div>
+      <div class="schedule-item" style="background:rgba(255,183,77,0.05);border-radius:8px;padding:10px;margin:-2px -6px">
+        <div class="schedule-time">Sön</div>
+        <div><span class="tag tag-key">Nyckel</span> <span class="tag tag-run">Löp</span> <strong>LÅNG LÖPNING</strong> 1:30–2:30 h Z2</div>
+      </div>
+    </div>
+    <!-- Disciplinfördelning -->
+    <div class="card">
+      <h3>Disciplinfördelning (plan v16)</h3>
+      <div class="chart-container-sm">
+        <canvas id="doughnutChart"></canvas>
+      </div>
+    </div>
   </div>
 
-  <div class="panel">
-    <h2>Avstånd till målet</h2>
-    <div class="prog"><div class="prog-label"><span class="name">Längsta cykel</span><span class="vals">52.7 / 180 km</span></div><div class="prog-bar"><div class="prog-fill bike" style="width:29%"></div></div></div>
-    <div class="prog"><div class="prog-label"><span class="name">Längsta löp</span><span class="vals">16.9 / 42.2 km</span></div><div class="prog-bar"><div class="prog-fill run" style="width:40%"></div></div></div>
-    <div class="prog"><div class="prog-label"><span class="name">Veckovolym</span><span class="vals">5.9 / 10 h</span></div><div class="prog-bar"><div class="prog-fill warn" style="width:59%"></div></div></div>
-    <div class="prog"><div class="prog-label"><span class="name">Löppace mål 5:48</span><span class="vals">5:26 bäst</span></div><div class="prog-bar"><div class="prog-fill run" style="width:85%"></div></div></div>
-    <div class="prog"><div class="prog-label"><span class="name">Cykelpower mål 185 W snitt</span><span class="vals">FTP 219 W</span></div><div class="prog-bar"><div class="prog-fill bike" style="width:70%"></div></div></div>
+  <!-- Zoner -->
+  <div class="grid grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <h3>Löpzoner (HR)</h3>
+      <table class="zone-table">
+        <tr><th>Zon</th><th>HR (bpm)</th><th>Beskrivning</th></tr>
+        <tr><td style="color:#66bb6a">Z1</td><td>≤ 112</td><td>Aktiv vila</td></tr>
+        <tr><td style="color:#4fc3f7">Z2</td><td>137–151</td><td>Aerob uthållighet</td></tr>
+        <tr><td style="color:#ffb74d">Z3</td><td>152–161</td><td>Tempo</td></tr>
+        <tr><td style="color:#ff7043">Z4</td><td>162–171</td><td>Tröskel</td></tr>
+        <tr><td style="color:#e57373">Z5</td><td>≥ 172</td><td>VO2max</td></tr>
+      </table>
+      <div style="margin-top:8px;font-size:0.8rem;color:var(--text-muted)">LTHR 172 · Max HR 193</div>
+    </div>
+    <div class="card">
+      <h3>Cykelzoner (Power)</h3>
+      <table class="zone-table">
+        <tr><th>Zon</th><th>Watt</th><th>Beskrivning</th></tr>
+        <tr><td style="color:#b0bec5">Z1</td><td>&lt; 120</td><td>Aktiv vila</td></tr>
+        <tr><td style="color:#4fc3f7">Z2</td><td>120–163</td><td>Aerob uthållighet</td></tr>
+        <tr><td style="color:#ffb74d">Z3</td><td>164–196</td><td>Tempo</td></tr>
+        <tr><td style="color:#ff7043">Z4</td><td>197–229</td><td>Tröskel</td></tr>
+        <tr><td style="color:#e57373">Z5</td><td>230–262</td><td>VO2max</td></tr>
+        <tr><td style="color:#f44336">Z6</td><td>263–328</td><td>Anaerob</td></tr>
+      </table>
+      <div style="margin-top:8px;font-size:0.8rem;color:var(--text-muted)">FTP 219 W</div>
+    </div>
   </div>
 
 </div>
 
-<div class="grid g-bot">
-
-  <div class="panel">
-    <h2>Vecka 27 (13–19 april)</h2>
-    <table class="week-table">
-      <tr><td class="day">Mån</td><td>Återhämtningscykel</td></tr>
-      <tr><td class="day">Tis</td><td>Löpning aerobt</td></tr>
-      <tr><td class="day">Ons</td><td>AM: Cykelintervall · PM: Sim · Kväll: Uteträning</td></tr>
-      <tr><td class="day">Tors</td><td>OSUP 08–10 · PM: Löp tröskel kväll</td></tr>
-      <tr><td class="day">Fre</td><td>AM: Sim · 17:00 Gruppträning (cirkelpass)</td></tr>
-      <tr><td class="day">Lör</td><td style="color:var(--gold);font-weight:600;">LÅNG CYKEL ~70 km (nyckelpass)</td></tr>
-      <tr><td class="day">Sön</td><td style="color:var(--gold);font-weight:600;">LÅNG LÖPNING 1:45 h</td></tr>
-    </table>
-  </div>
-
-  <div class="panel">
-    <h2>Disciplinfördelning (snitt 6v)</h2>
-    <div class="chart-wrap"><canvas id="splitChart"></canvas></div>
-  </div>
-
-  <div class="panel zones">
-    <h2>Zoner</h2>
-    <div class="h3">Löpning (LTHR 172)</div>
-    <table>
-      <tr><td>Z1</td><td>≤112</td></tr>
-      <tr><td>Z2</td><td>137–151</td></tr>
-      <tr><td>Z3</td><td>152–161</td></tr>
-      <tr><td>Z4</td><td>162–171</td></tr>
-      <tr><td>Z5</td><td>≥172</td></tr>
-    </table>
-    <div class="h3">Cykel power (FTP 219 W)</div>
-    <table>
-      <tr><td>Z2</td><td>120–163</td></tr>
-      <tr><td>Z3</td><td>164–196</td></tr>
-      <tr><td>Z4</td><td>197–229</td></tr>
-      <tr><td>Z5</td><td>230–262</td></tr>
-      <tr><td>Z6</td><td>263–328</td></tr>
-    </table>
-  </div>
-
-</div>
-</div>
-
-<div class="foot">
-  staffans-hub.html · byggd 2026-04-10 · uppdateras via Cowork scheduled task
-</div>
-
-</div>
+<div class="build-date">Uppdaterad 2026-04-11 · Automatiskt genererad av Staffans Hub</div>
 
 <script>
 function switchTab(name) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-  document.querySelector(`#tab-${name}`).classList.add('active');
-  event.target.classList.add('active');
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', (name==='day'&&i===0)||(name==='training'&&i===1));
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
 }
 
-const weekData = [{"w":"W03","tot":3.21,"run":1.09,"bike":0.0,"swim":0.0,"str":2.12,"ride":0,"runKm":11.3},{"w":"W04","tot":3.2,"run":0.51,"bike":0.87,"swim":0.0,"str":1.82,"ride":30.1,"runKm":4.4},{"w":"W05","tot":3.92,"run":1.13,"bike":0.92,"swim":0.96,"str":0.91,"ride":30.0,"runKm":6.7},{"w":"W06","tot":6.62,"run":2.56,"bike":1.71,"swim":0.0,"str":2.35,"ride":56.7,"runKm":13.1},{"w":"W07","tot":2.38,"run":0.54,"bike":0.0,"swim":0.86,"str":0.98,"ride":0,"runKm":5.7},{"w":"W08","tot":1.55,"run":0.89,"bike":0.67,"swim":0.0,"str":0.0,"ride":18.2,"runKm":9.3},{"w":"W09","tot":6.78,"run":3.11,"bike":1.22,"swim":1.56,"str":0.9,"ride":35.9,"runKm":15.1},{"w":"W10","tot":5.4,"run":1.3,"bike":1.84,"swim":0.61,"str":1.65,"ride":31.3,"runKm":12.8},{"w":"W11","tot":4.13,"run":1.63,"bike":0.84,"swim":0.54,"str":1.12,"ride":26.8,"runKm":8.7},{"w":"W12","tot":8.91,"run":3.38,"bike":2.67,"swim":1.21,"str":1.65,"ride":51.8,"runKm":14.3},{"w":"W13","tot":6.18,"run":3.44,"bike":0.95,"swim":0.59,"str":1.2,"ride":32.6,"runKm":16.5},{"w":"W14","tot":4.22,"run":1.69,"bike":1.7,"swim":0.0,"str":0.83,"ride":52.7,"runKm":16.9},{"w":"W15","tot":1.5,"run":0.78,"bike":0.0,"swim":0.0,"str":0.72,"ride":0,"runKm":0}];
-const labels = weekData.map(d=>d.w);
-const gridColor = '#222a3a';
-const tickColor = '#8b949e';
-
-new Chart(document.getElementById('volumeChart'), {
-  type:'bar',
-  data:{labels,datasets:[
-    {label:'Sim',data:weekData.map(d=>d.swim),backgroundColor:'#58a6ff'},
-    {label:'Cykel',data:weekData.map(d=>d.bike),backgroundColor:'#bc8cff'},
-    {label:'Löp',data:weekData.map(d=>d.run),backgroundColor:'#3fb950'},
-    {label:'Styrka',data:weekData.map(d=>d.str),backgroundColor:'#f0883e'}
-  ]},
-  options:{responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{labels:{color:'#e6edf3',font:{size:11}}}},
-    scales:{x:{stacked:true,grid:{color:gridColor},ticks:{color:tickColor}},
-             y:{stacked:true,grid:{color:gridColor},ticks:{color:tickColor,callback:v=>v+' h'}}}}
+// Veckovolym stacked bar chart
+const volCtx = document.getElementById('volumeChart').getContext('2d');
+new Chart(volCtx, {
+  type: 'bar',
+  data: {
+    labels: ['v10','v11','v12','v13','v14','v15*','v16 plan','v17 NB'],
+    datasets: [
+      { label: 'Sim', data: [0.7,0.5,0.3,0,0,0,1.3,0.5], backgroundColor: '#4fc3f7', stack: 'a' },
+      { label: 'Cykel', data: [2.0,2.2,2.5,2.3,2.0,2.5,3.4,1.5], backgroundColor: '#81c784', stack: 'a' },
+      { label: 'Löp', data: [1.8,2.0,1.8,2.2,2.0,1.5,3.5,2.0], backgroundColor: '#ffb74d', stack: 'a' },
+      { label: 'Styrka', data: [1.5,1.3,1.5,1.5,1.5,1.0,2.0,1.0], backgroundColor: '#ce93d8', stack: 'a' }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#8899aa', font: { size: 11 } } } },
+    scales: {
+      x: { ticks: { color: '#8899aa' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      y: { ticks: { color: '#8899aa', callback: v => v+'h' }, grid: { color: 'rgba(255,255,255,0.04)' }, max: 12 }
+    }
+  }
 });
 
-new Chart(document.getElementById('longPassChart'), {
-  type:'line',
-  data:{labels,datasets:[
-    {label:'Längsta cykel (km)',data:weekData.map(d=>d.ride),borderColor:'#bc8cff',backgroundColor:'#bc8cff33',tension:.3,fill:true,pointRadius:3},
-    {label:'Längsta löp (km)',data:weekData.map(d=>d.runKm),borderColor:'#3fb950',backgroundColor:'#3fb95033',tension:.3,fill:true,pointRadius:3},
-    {label:'Ironman cykel (180)',data:Array(labels.length).fill(180),borderColor:'#bc8cff',borderDash:[6,4],borderWidth:1,pointRadius:0,fill:false},
-    {label:'Ironman löp (42.2)',data:Array(labels.length).fill(42.2),borderColor:'#3fb950',borderDash:[6,4],borderWidth:1,pointRadius:0,fill:false}
-  ]},
-  options:{responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{labels:{color:'#e6edf3',font:{size:11}}}},
-    scales:{x:{grid:{color:gridColor},ticks:{color:tickColor}},
-             y:{grid:{color:gridColor},ticks:{color:tickColor,callback:v=>v+' km'},suggestedMax:200}}}
+// Långpass progression line chart
+const longCtx = document.getElementById('longChart').getContext('2d');
+new Chart(longCtx, {
+  type: 'line',
+  data: {
+    labels: ['v10','v11','v12','v13','v14','v15','v16','v20','v25','v30'],
+    datasets: [
+      { label: 'Cykel (km)', data: [35,40,42,48,52,null,70,100,140,160], borderColor: '#81c784', tension: 0.3, pointRadius: 4, spanGaps: true },
+      { label: 'Löp (km)', data: [10,11,12,13,14,null,18,22,28,35], borderColor: '#ffb74d', tension: 0.3, pointRadius: 4, spanGaps: true }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#8899aa', font: { size: 11 } } } },
+    scales: {
+      x: { ticks: { color: '#8899aa' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      y: { ticks: { color: '#8899aa' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+    }
+  }
 });
 
-const recent = weekData.slice(-6);
-const sum = k => recent.reduce((a,d)=>a+d[k],0);
-new Chart(document.getElementById('splitChart'), {
-  type:'doughnut',
-  data:{labels:['Löp','Cykel','Sim','Styrka'],datasets:[{
-    data:[sum('run'),sum('bike'),sum('swim'),sum('str')],
-    backgroundColor:['#3fb950','#bc8cff','#58a6ff','#f0883e'],
-    borderColor:'#11161f',borderWidth:2
-  }]},
-  options:{responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{position:'bottom',labels:{color:'#e6edf3',font:{size:11},padding:10}}}}
+// Disciplinfördelning doughnut
+const dCtx = document.getElementById('doughnutChart').getContext('2d');
+new Chart(dCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Sim','Cykel','Löpning','Styrka/Cirkel'],
+    datasets: [{
+      data: [1.3, 3.4, 3.5, 2.0],
+      backgroundColor: ['#4fc3f7','#81c784','#ffb74d','#ce93d8'],
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'right', labels: { color: '#8899aa', font: { size: 11 }, padding: 12 } }
+    },
+    cutout: '60%'
+  }
 });
 </script>
 
